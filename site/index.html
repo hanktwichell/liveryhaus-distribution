@@ -148,6 +148,10 @@
   .tool .meta { color: var(--ink-2); font-size: 15px; }
   .tool.tall { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
   .tool.text { grid-template-columns: minmax(0, 1fr); max-width: 40em; }
+  .tool.presets { max-width: none; gap: 20px; }
+  .tool.presets > div:first-child { max-width: 40em; }
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .trio figcaption { color: var(--ink-2); font-size: 15px; margin-top: 8px; }
 
   /* Free and Pro */
   table { width: 100%; border-collapse: collapse; font-size: 17px; }
@@ -182,6 +186,7 @@
     .spec dl > div:nth-child(3) { border-left: 0; padding-left: 0; }
     .spec dl > div:nth-child(n+3) { border-top: 1px solid var(--hair); }
     .tool, .tool.tall { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .trio { grid-template-columns: minmax(0, 1fr); }
     .tool.tall figure { max-width: 420px; }
     .buy { grid-template-columns: minmax(0, 1fr); }
     .buy > div + div { border-left: 0; border-top: 2px solid var(--rule); }
@@ -319,12 +324,17 @@
           </div>
         </div>
 
-        <!-- Picture: center stripe, chevron on the roof, and diagonal two-tone only (Hank, Dec 18). New shots are coming from the Preset Design Elements thread. -->
-        <div class="tool text">
+        <div class="tool text presets">
           <div>
             <h3>Preset Design Elements and Shapes</h3>
-            <p>Center stripes, a chevron across the roof, or a diagonal two-tone. Pick one and it follows the body lines of the car, then gets drawn into the template for you.</p>
+            <p>Center stripes, a chevron across the roof, or a diagonal two-tone. Pick one and it follows the body lines of the car, then gets drawn into the template under the number boards and stickers.</p>
           </div>
+          <div class="trio">
+            <figure><img src="img/preset-center-stripes.jpg" width="1200" height="750" loading="lazy" alt="Red center stripes over the hood and roof of a black BMW M4 GT3"><figcaption>Center stripes</figcaption></figure>
+            <figure><img src="img/preset-chevron-roof.jpg" width="1200" height="750" loading="lazy" alt="A red chevron across the roof of a BMW M4 GT3, seen from above"><figcaption>Chevron on the roof</figcaption></figure>
+            <figure><img src="img/preset-two-tone-diagonal.jpg" width="1200" height="750" loading="lazy" alt="A BMW M4 GT3 split diagonally into red and blue"><figcaption>Diagonal two-tone</figcaption></figure>
+          </div>
+        </div>
         </div>
       </div>
     </div>
