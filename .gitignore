@@ -3,3 +3,4 @@
 *.pem
 *.key
 .DS_Store
+site/latest.json

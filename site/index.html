@@ -87,6 +87,8 @@
     font-stretch: 80%; font-weight: 700; font-size: 17px; letter-spacing: 0.04em; text-transform: uppercase;
     line-height: 1.2;
   }
+  .hero .release { margin: 20px 0 0; font-size: 15px; max-width: 40em; }
+  .release a { color: inherit; }
   .btn small { font-stretch: 100%; font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; opacity: 0.8; }
   .btn.go { background: var(--accent); border-color: var(--accent); color: #16181c; }
   .btn:hover { filter: brightness(1.08); }
@@ -216,8 +218,9 @@
         <p>Liveryhaus opens the template files for Le Mans Ultimate, iRacing and Assetto Corsa Competizione, keeps the car in 3D beside your work, and exports the files each game reads.</p>
         <div class="actions">
           <a class="btn go" data-link="windows" href="#">Download for Windows<small>Installer, 64-bit</small></a>
-          <a class="btn" data-link="mac" href="#">Download for macOS<small>Apple silicon and Intel</small></a>
+          <a class="btn" data-link="mac" href="#">Download for macOS<small>Apple silicon</small></a>
         </div>
+        <p class="release" data-release>Alpha build. Every feature is unlocked while Liveryhaus is in alpha, and exported livery files carry a Liveryhaus Alpha watermark until the full release. <span data-extra>Other downloads: <a data-link="macIntel" href="#">macOS for Intel</a>, <a data-link="portable" href="#">Windows portable</a>, <a data-link="releases" href="#">all builds</a>.</span></p>
       </div>
     </div>
     <figure class="shot">
@@ -345,12 +348,14 @@
             <div class="actions">
               <a class="btn" data-link="windows" href="#">Windows</a>
               <a class="btn" data-link="mac" href="#">macOS</a>
+              <a class="btn" data-link="macIntel" href="#">macOS Intel</a>
             </div>
           </div>
           <div>
             <span class="label">Liveryhaus Pro</span>
             <div class="amount num" data-price-amount>$9.99</div>
             <p>One payment, yours to keep. Works on 2 of your computers at a time, and your key arrives by email.</p>
+            <p>Pro goes on sale with the full release. Until then the alpha has every Pro feature unlocked.</p>
             <div class="actions">
               <a class="btn go" data-link="buy" href="#">Buy Pro</a>
             </div>
@@ -391,24 +396,57 @@
 
 <script>
   // Store links. Fill these from docs/STORE-CONFIG.md. Empty links stay on this page.
+  const RELEASES = 'https://github.com/hanktwichell/liveryhaus/releases'
   const STORE = {
     buy: '',
-    windows: 'https://github.com/hanktwichell/liveryhaus/releases',
-    mac: 'https://github.com/hanktwichell/liveryhaus/releases',
+    windows: RELEASES,
+    portable: RELEASES,
+    mac: RELEASES,
+    macIntel: RELEASES,
+    releases: RELEASES,
     coffee: '',
     price: '$9.99'
   }
-  for (const a of document.querySelectorAll('[data-link]')) {
-    const url = STORE[a.dataset.link]
-    if (url) a.href = url
-    else if (a.dataset.link === 'buy') {
-      a.textContent = 'Coming soon'
-      a.removeAttribute('href')
-      a.setAttribute('aria-disabled', 'true')
+  function applyLinks() {
+    for (const a of document.querySelectorAll('[data-link]')) {
+      const url = STORE[a.dataset.link]
+      if (url) a.href = url
+      else if (a.dataset.link === 'buy') {
+        a.textContent = 'Coming soon'
+        a.removeAttribute('href')
+        a.setAttribute('aria-disabled', 'true')
+      }
     }
   }
+  applyLinks()
   for (const el of document.querySelectorAll('[data-price-amount]')) el.textContent = STORE.price
   if (STORE.coffee) document.querySelector('[data-coffee]').hidden = false
+
+  // latest.json names the newest build from main. The Pages workflow writes it every hour, so
+  // visitors make no GitHub API calls. Without it the buttons open the releases page.
+  fetch('latest.json', { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((latest) => {
+      if (!latest || !latest.windows) return
+      const url = (f) => (f && f.url) || RELEASES
+      Object.assign(STORE, {
+        windows: url(latest.windows),
+        portable: url(latest.portable),
+        mac: url(latest.mac),
+        macIntel: url(latest.macIntel),
+        releases: latest.page || RELEASES
+      })
+      applyLinks()
+      const gb = (f) => (f && f.bytes ? ', ' + (f.bytes / 1e9).toFixed(1) + ' GB' : '')
+      const small = (link, text) => {
+        const el = document.querySelector('.hero [data-link="' + link + '"] small')
+        if (el) el.textContent = text
+      }
+      small('windows', 'Installer, 64-bit' + gb(latest.windows))
+      small('mac', 'Apple silicon' + gb(latest.mac))
+      if (latest.version) document.querySelector('[data-release]').firstChild.textContent = 'Alpha build ' + latest.version + '. Every feature is unlocked while Liveryhaus is in alpha, and exported livery files carry a Liveryhaus Alpha watermark until the full release. '
+    })
+    .catch(() => {})
 </script>
 </body>
 </html>
