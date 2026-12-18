@@ -74,11 +74,17 @@
   .bar nav a { text-decoration: none; color: var(--night-dim); }
   .bar nav a:hover { color: var(--night-text); }
 
-  .hero { padding: 72px 0 0; }
-  .hero .rail { color: var(--night-dim); padding-top: 10px; }
-  .hero h1 { font-size: clamp(54px, 8.2vw, 112px); margin: 0 0 28px; max-width: 11ch; }
+  /* Hero: the car render fills the stage, the text sits in a dark box on its left */
+  .stage {
+    background: var(--night) url("img/hero-car.jpg") right bottom / max(100%, 1400px) auto no-repeat;
+    border-bottom: 1px solid var(--night-2);
+  }
+  .hero { display: flex; align-items: center; min-height: clamp(600px, 44vw, 860px); padding-top: 56px; padding-bottom: 56px; }
+  .box { background: var(--night); max-width: 540px; padding: 34px 36px 30px; border-radius: 4px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5); }
+  .box .label { display: block; color: var(--night-dim); margin-bottom: 14px; }
+  .hero h1 { font-size: clamp(48px, 5.6vw, 84px); margin: 0 0 22px; }
   .hero h1 em { font-style: normal; color: var(--accent); }
-  .hero p { font-size: 20px; max-width: 34em; margin: 0 0 32px; }
+  .hero p { font-size: 18px; margin: 0 0 26px; }
   .actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch; }
   .btn {
     display: inline-flex; flex-direction: column; justify-content: center;
@@ -93,8 +99,11 @@
   .btn.go { background: var(--accent); border-color: var(--accent); color: #16181c; }
   .btn:hover { filter: brightness(1.08); }
   .btn[aria-disabled="true"], .btn.go[aria-disabled="true"] { background: transparent; color: inherit; border-color: currentColor; opacity: 0.6; cursor: default; filter: none; }
-  .shot { margin: 56px 0 0; }
-  .shot img { border: 1px solid var(--night-2); border-bottom: 0; border-radius: 6px 6px 0 0; }
+  .workspace { padding: 72px 0 80px; border-bottom: 0; }
+  .workspace .rail { color: var(--night-dim); }
+  .workspace .lead { color: var(--night-text); }
+  .shot { margin: 8px 0 0; }
+  .shot img { border: 1px solid var(--night-2); border-radius: 6px; }
 
   /* Spec sheet under the hero */
   .spec { border-bottom: 2px solid var(--rule); }
@@ -166,7 +175,9 @@
   @media (max-width: 980px) {
     .row { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .rail { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; }
-    .hero { padding-top: 44px; }
+    .stage { background-size: 150% auto; background-position: right top; }
+    .stage .hero { min-height: 0; padding-top: 50vw; padding-bottom: 28px; }
+    .box { max-width: none; padding: 26px 22px 24px; }
     .spec dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .spec dl > div:nth-child(3) { border-left: 0; padding-left: 0; }
     .spec dl > div:nth-child(n+3) { border-top: 1px solid var(--hair); }
@@ -210,12 +221,13 @@
         <a href="#faq">Questions</a>
       </nav>
     </header>
-
-    <div class="hero row">
-      <div class="rail"><span class="label">Livery editor</span></div>
-      <div>
+  </div>
+  <div class="stage">
+    <div class="frame hero">
+      <div class="box">
+        <span class="label">Livery editor</span>
         <h1 class="display">Paint the car, <em>not the template</em></h1>
-        <p>A livery template is the car peeled flat, so you spend half your time guessing where a logo will end up. In Liveryhaus you paint and drop logos straight onto the 3D car and the template updates underneath. Works with Le Mans Ultimate, iRacing, and Assetto Corsa Competizione, and exports the files each game wants. (Painting on the 3D car is part of Pro. The free version still shows the car in 3D next to the template.)</p>
+        <p>A livery template is the car peeled flat, so you spend half your time guessing where a logo will end up. In Liveryhaus you paint and drop logos straight onto the 3D car and the template updates underneath. Works with Le Mans Ultimate, iRacing, and Assetto Corsa Competizione, and exports the files each game wants.</p>
         <div class="actions">
           <a class="btn go" data-link="windows" href="#">Download for Windows<small>Installer, 64-bit</small></a>
           <a class="btn" data-link="mac" href="#">Download for macOS<small>Apple silicon</small></a>
@@ -223,10 +235,21 @@
         <p class="release" data-release>This is an alpha build. Everything is unlocked for now, and exported liveries carry a Liveryhaus Alpha watermark until the full release. <span data-extra>Other downloads: <a data-link="macIntel" href="#">macOS for Intel</a>, <a data-link="portable" href="#">Windows portable</a>, <a data-link="releases" href="#">all builds</a>.</span></p>
       </div>
     </div>
-    <figure class="shot">
-      <img src="img/workspace.jpg" width="1600" height="952" alt="The Liveryhaus window: a Porsche 963 template on the left and the same car in 3D on the right, both with blue center stripes">
-    </figure>
   </div>
+  <section class="workspace">
+    <div class="frame row">
+      <div class="rail"><span class="label">Workspace</span></div>
+      <div>
+        <h2 class="display">Template and car, side by side</h2>
+        <p class="lead">Paint on either one. A stripe drawn on the flat template shows up on the 3D car as you draw it, and a logo dropped on the car lands in the right spot on the template.</p>
+      </div>
+    </div>
+    <div class="frame">
+      <figure class="shot">
+        <img src="img/workspace.jpg" width="1600" height="952" loading="lazy" alt="The Liveryhaus window: a Porsche 963 template on the left and the same car from above on the right, both with blue center stripes">
+      </figure>
+    </div>
+  </section>
 </div>
 
 <main>
@@ -271,11 +294,20 @@
         <p class="lead">Underneath it is a normal layered editor with masks, text, shapes, and a logo library. The tools below are the interesting part. They work from the shape of the car, not the flat template.</p>
 
         <div class="tool">
-          <figure><img src="img/stripes.jpg" width="1600" height="889" loading="lazy" alt="Six layouts on a BMW M4 GT3: center stripes, side stripes, two-tone with a pinstripe, a diagonal two-tone, a hockey stick, and a chevron"></figure>
+          <figure><img src="img/photo-mode.jpg" width="1600" height="900" loading="lazy" alt="A Porsche 963 in a red and white livery, rendered in Photo Mode"></figure>
           <div>
-            <h3>Stripes and Two-Tone</h3>
-            <p>Center stripes, side stripes, a hockey stick, a chevron, or a two-tone split. Pick one and it follows the body lines of the car, then gets drawn into the template for you.</p>
-            <p class="meta">Free</p>
+            <h3>Photo Mode</h3>
+            <p>For when a screenshot from the editor won't cut it in the team chat. Pick a scene, move the camera, change the lens, add some depth of field, and render up to 4K. It can also make a contact sheet with four angles.</p>
+            <p class="meta">Liveryhaus Pro</p>
+          </div>
+        </div>
+
+        <div class="tool">
+          <figure><img src="img/team-set.jpg" width="1600" height="1113" loading="lazy" alt="Team Set in Liveryhaus: the #46 BMW M Team WRT lineup on a BMW M4 GT3, with the three driver names and flags along the roof rail"></figure>
+          <div>
+            <h3>Team Set</h3>
+            <p>One design, every car on the team. Add the drivers or lineups once, flip between cars from the bar under the 3D view, and export the lot. On GT cars the names and flags run along the roof rail, and on prototypes they stack above the door window. Each car gets its own set of files.</p>
+            <p class="meta">Liveryhaus Pro</p>
           </div>
         </div>
 
@@ -283,35 +315,15 @@
           <figure><img src="img/livery-colors.jpg" width="1059" height="1600" loading="lazy" alt="A Porsche 963 livery before and after: the red changes to blue across the template and the car in one step"></figure>
           <div>
             <h3>Livery Colors</h3>
-            <p>Shows every color in your livery. Change the red to blue and it changes everywhere, logos and text included.</p>
-            <p class="meta">Free</p>
+            <p>Shows every color in your livery. Change the red to blue and it changes everywhere at once. You choose whether logos and text change too, so sponsor logos can keep their brand colors.</p>
           </div>
         </div>
 
-        <!-- Race Numbers picture: add a NASCAR Cup car shot here once the iRacing Cup model is in the app (Hank, Dec 18). Until then this row stays text only. -->
+        <!-- Picture: center stripe, chevron on the roof, and diagonal two-tone only (Hank, Dec 18). New shots are coming from the Preset Design Elements thread. -->
         <div class="tool text">
           <div>
-            <h3>Race Numbers on Car</h3>
-            <p>Big door numbers and a roof number in one go, the way Cup cars run them, kept off panel gaps and windows. Change one and the others follow. Doing a whole grid? See Team Set below.</p>
-            <p class="meta">Free</p>
-          </div>
-        </div>
-
-        <div class="tool">
-          <figure><img src="img/photo-mode.jpg" width="1600" height="900" loading="lazy" alt="A Porsche 963 in a red and white livery, rendered in Photo Mode"></figure>
-          <div>
-            <h3>Photo Mode</h3>
-            <p>For when a screenshot from the editor won't cut it in the team chat. Pick a scene, move the camera, change the lens, add some depth of field, and render up to 4K. It can also make a contact sheet with four angles.</p>
-            <p class="meta">Pro</p>
-          </div>
-        </div>
-
-        <div class="tool">
-          <figure><img src="img/team-set.jpg" width="1600" height="900" loading="lazy" alt="The Team Set table with four cars, their numbers and driver names, plus car 12 shown on a yellow BMW M4 GT3 with its number and name board"></figure>
-          <div>
-            <h3>Team Set</h3>
-            <p>One design, every car on the team. Fill in each car's number, drivers, and accent color, click a row to check that car in 2D and 3D, then export the lot. Each car gets its own set of files.</p>
-            <p class="meta">Pro</p>
+            <h3>Preset Design Elements and Shapes</h3>
+            <p>Center stripes, a chevron across the roof, or a diagonal two-tone. Pick one and it follows the body lines of the car, then gets drawn into the template for you.</p>
           </div>
         </div>
       </div>
@@ -328,15 +340,15 @@
           <caption>What each version includes</caption>
           <thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Layered editor, templates, logos, text, and race numbers</th><td>Yes</td><td>Yes</td></tr>
-            <tr><th scope="row">3D preview of the car while you paint</th><td>Yes</td><td>Yes</td></tr>
-            <tr><th scope="row">Stripes and Two-Tone, Livery Colors, and Race Numbers on Car</th><td>Yes</td><td>Yes</td></tr>
-            <tr><th scope="row">Copy Layer to Other Side, Update Template</th><td>Yes</td><td>Yes</td></tr>
-            <tr><th scope="row">Export to Le Mans Ultimate, iRacing, and ACC</th><td>Yes</td><td>Yes</td></tr>
             <tr><th scope="row">Paint and place logos directly on the 3D car</th><td class="n">No</td><td>Yes</td></tr>
             <tr><th scope="row">Photo Mode, up to 4K</th><td class="n">No</td><td>Yes</td></tr>
             <tr><th scope="row">Team Set: names and numbers for every car, one export per car</th><td class="n">No</td><td>Yes</td></tr>
             <tr><th scope="row">Livery Assistant, with your own AI model or key</th><td class="n">No</td><td>Yes</td></tr>
+            <tr><th scope="row">Layered editor, templates, logos, text, and race numbers</th><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">3D preview of the car while you paint</th><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Preset Design Elements and Shapes, and Livery Colors</th><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Copy Layer to Other Side, Update Template</th><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Export to Le Mans Ultimate, iRacing, and ACC</th><td>Yes</td><td>Yes</td></tr>
           </tbody>
         </table>
 
@@ -375,7 +387,7 @@
           <div><dt>Does it need the internet?</dt><dd>Once, to activate the key. After that it works offline. It rechecks the key now and then when you're online, and it keeps working for 180 days even if it can't check.</dd></div>
           <div><dt>I got a new computer. Now what?</dt><dd>A key works on 2 computers at a time. On the old one, choose Help &gt; License &gt; Sign Out of This Computer, then activate on the new one. If the old computer is dead or gone, remove it from your orders page at the store.</dd></div>
           <div><dt>Is it a subscription?</dt><dd>No. You pay once and that's it. The store handles sales tax and sends the receipt.</dd></div>
-          <div><dt>macOS says the app can't be opened</dt><dd>The Mac version isn't signed with an Apple developer certificate yet. Right-click Liveryhaus in Applications, choose Open, then Open again. On Windows, if SmartScreen appears, choose More info &gt; Run anyway.</dd></div>
+          <div><dt>macOS says Liveryhaus can't be opened</dt><dd>The Mac version isn't signed with an Apple developer certificate yet, so macOS blocks it the first time. Click Done, then open System Settings &gt; Privacy &amp; Security, scroll down to the message about Liveryhaus, and click Open Anyway. Confirm with your password, and it opens normally from then on. On Windows, if SmartScreen appears, choose More info &gt; Run anyway.</dd></div>
           <div><dt>Do I need the game installed?</dt><dd>No, but you need the templates for the cars you want to paint. Le Mans Ultimate's blank templates download inside the app. For iRacing and ACC, open the templates you already have.</dd></div>
         </dl>
       </div>
