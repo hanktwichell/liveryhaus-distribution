@@ -232,7 +232,7 @@
           <a class="btn go" data-link="windows" href="#">Download for Windows<small>Installer, 64-bit</small></a>
           <a class="btn" data-link="mac" href="#">Download for macOS<small>Apple silicon</small></a>
         </div>
-        <p class="release" data-release>This is an alpha build. Everything is unlocked for now, and exported liveries carry a Liveryhaus Alpha watermark until the full release. <span data-extra>Other downloads: <a data-link="macIntel" href="#">macOS for Intel</a>, <a data-link="portable" href="#">Windows portable</a>, <a data-link="releases" href="#">all builds</a>.</span></p>
+        <p class="release" data-release>This is an alpha build. Everything is unlocked for now, and exported liveries carry a Liveryhaus Alpha watermark until the full release. <span data-extra>Other downloads: <a data-link="macIntel" href="#">macOS for Intel</a>, and <a data-link="portable" href="#">Windows portable</a>.</span></p>
       </div>
     </div>
   </div>
@@ -408,14 +408,13 @@
 
 <script>
   // Store links. Fill these from docs/STORE-CONFIG.md. Empty links stay on this page.
-  const RELEASES = 'https://github.com/hanktwichell/liveryhaus/releases'
   const STORE = {
     buy: '',
-    windows: RELEASES,
-    portable: RELEASES,
-    mac: RELEASES,
-    macIntel: RELEASES,
-    releases: RELEASES,
+    // Download links come only from latest.json (direct file links). No link to the app's repo or releases page.
+    windows: '',
+    portable: '',
+    mac: '',
+    macIntel: '',
     coffee: '',
     price: '$9.99'
   }
@@ -435,18 +434,17 @@
   if (STORE.coffee) document.querySelector('[data-coffee]').hidden = false
 
   // latest.json names the newest build from main. The Pages workflow writes it every hour, so
-  // visitors make no GitHub API calls. Without it the buttons open the releases page.
+  // visitors make no GitHub API calls. Without it the download buttons stay on this page.
   fetch('latest.json', { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : null))
     .then((latest) => {
       if (!latest || !latest.windows) return
-      const url = (f) => (f && f.url) || RELEASES
+      const url = (f) => (f && f.url) || ''
       Object.assign(STORE, {
         windows: url(latest.windows),
         portable: url(latest.portable),
         mac: url(latest.mac),
-        macIntel: url(latest.macIntel),
-        releases: latest.page || RELEASES
+        macIntel: url(latest.macIntel)
       })
       applyLinks()
       const gb = (f) => (f && f.bytes ? ', ' + (f.bytes / 1e9).toFixed(1) + ' GB' : '')
