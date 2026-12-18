@@ -1,0 +1,36 @@
+# Publishes site/ to GitHub Pages. Needs Settings > Pages > Source: GitHub Actions, and a
+# public repo (or a paid plan). Holds no secrets. Every hour it also refreshes site/latest.json,
+# the newest app build from main, so the download buttons follow new builds.
+name: Store page
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'tools/latest-release.mjs', '.github/workflows/pages.yml']
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      # The stage on sale: alpha now, then beta, then the full release's stage name.
+      - run: node tools/latest-release.mjs alpha site/latest.json
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
