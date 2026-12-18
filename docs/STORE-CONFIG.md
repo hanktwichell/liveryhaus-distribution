@@ -6,7 +6,7 @@ These values are public: Polar puts the organization ID in every checkout, and t
 
 | Setting | Sandbox (test) | Live | Where to find it | Where it goes |
 | --- | --- | --- | --- | --- |
-| Organization ID | _not set_ | `bf3cd253-cc8b-42fd-9e06-6d41b4fe11fc` | Polar: Settings > General | liveryhaus `src/shared/license.ts`, `STORE.organizationId` |
+| Organization ID | `9290114a-798a-4bde-8690-b0e924874cf7` | `bf3cd253-cc8b-42fd-9e06-6d41b4fe11fc` | Polar: Settings > General | liveryhaus `src/shared/license.ts`, `STORE.organizationId` |
 | License benefit ID | _not set_ | _not set_ | Catalog > Benefits > the license benefit | `STORE.benefitId` |
 | Checkout link | _not set_ | _not set_ | Catalog > Checkout Links | `STORE.checkoutUrl`, and the Buy button on `site/index.html` |
 | Store page | | _not set_ | Settings > Storefront (`https://polar.sh/<slug>`) | `STORE.storeUrl` |
