@@ -1,0 +1,26 @@
+# Store settings (public values only)
+
+These values are public: Polar puts the organization ID in every checkout, and the checkout link is meant to be shared. They are what the app and the store page need.
+
+**Never put a Polar access token here** (`polar_oat_...` or `polar_pat_...`), or anywhere in the app or a repo. The app checks keys through Polar's public customer-portal endpoints, which don't use one.
+
+| Setting | Sandbox (test) | Live | Where to find it | Where it goes |
+| --- | --- | --- | --- | --- |
+| Organization ID | _not set_ | _not set_ | Polar: Settings > General | liveryhaus `src/shared/license.ts`, `STORE.organizationId` |
+| License benefit ID | _not set_ | _not set_ | Catalog > Benefits > the license benefit | `STORE.benefitId` |
+| Checkout link | _not set_ | _not set_ | Catalog > Checkout Links | `STORE.checkoutUrl`, and the Buy button on `site/index.html` |
+| Store page | | _not set_ | Settings > Storefront (`https://polar.sh/<slug>`) | `STORE.storeUrl` |
+| Customer portal | | _not set_ | `https://polar.sh/<slug>/portal` | `STORE.myOrdersUrl` ("Find My Key") |
+| License API | `https://sandbox-api.polar.sh/v1/customer-portal/license-keys` | `https://api.polar.sh/v1/customer-portal/license-keys` | fixed | `STORE.licenseApi` |
+| Buy Me a Coffee | | _not set_ | your page | `STORE.buyMeACoffeeUrl`, store page footer |
+| Price | | $9.99 (proposed) | Catalog > Products | store page |
+
+## Product settings to match the app
+
+- License Keys benefit: **Limit Activations = 2**, no expiry, no usage limit, prefix `LIVERYHAUS`.
+- The app asks Polar to check a key at most every 14 days when online, and keeps Pro working offline for 180 days after the last successful check.
+- The paywall switch is `STORE.paywallEnabled` in the app. It stays `false` until Hank says to turn it on.
+
+## Testing without Polar
+
+The liveryhaus repo has a stand-in license server, `tools/license-mock/server.mjs`, that answers like Polar. See "Testing the license" in that repo's PR.
