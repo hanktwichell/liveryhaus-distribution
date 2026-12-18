@@ -4,226 +4,383 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Liveryhaus: livery editor for Le Mans Ultimate, iRacing and ACC</title>
-<meta name="description" content="Paint sim racing liveries in 2D with the car in 3D next to it. Free download for Windows and macOS. Pro adds 3D painting and the pro tools for a one-time price.">
+<meta name="description" content="Paint sim racing liveries on the flat template with the car in 3D next to it. Free download for Windows and macOS. Pro adds 3D painting and the pro tools for a one-time price">
 <link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/Saira.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face {
+    font-family: "Saira";
+    src: url("fonts/Saira.woff2") format("woff2");
+    font-weight: 100 900;
+    font-stretch: 50% 125%;
+    font-display: swap;
+  }
   :root {
-    --bg: #121418;
-    --panel: #1b1e24;
-    --line: #2a2e36;
-    --text: #e6e8eb;
-    --dim: #9aa0aa;
+    --paper: #f2efe8;
+    --ink: #15161a;
+    --ink-2: #4a4c52;
+    --rule: #15161a;
+    --hair: #cfcabf;
+    --night: #16181c;
+    --night-2: #2a2e36;
+    --night-text: #e6e8eb;
+    --night-dim: #a3a9b3;
     --accent: #f07c1e;
-    --ok: #7fd38b;
+    --rail: 170px;
+    --gap: 48px;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  a { color: var(--text); }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-  header { border-bottom: 1px solid var(--line); }
-  header .wrap { display: flex; align-items: center; gap: 12px; height: 64px; }
-  header img { width: 32px; height: 32px; border-radius: 7px; }
-  header b { font-size: 18px; letter-spacing: 0.2px; }
-  header nav { margin-left: auto; display: flex; gap: 22px; font-size: 15px; }
-  header nav a { text-decoration: none; color: var(--dim); }
-  header nav a:hover { color: var(--text); }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Saira", system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+  a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  img { display: block; max-width: 100%; height: auto; }
 
-  .hero { padding: 56px 0 32px; }
-  .hero h1 { font-size: 40px; line-height: 1.15; margin: 0 0 14px; max-width: 760px; font-weight: 700; }
-  .hero p { color: var(--dim); font-size: 18px; max-width: 680px; margin: 0 0 26px; }
-  .buttons { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .btn { display: inline-block; padding: 11px 18px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); text-decoration: none; font-weight: 600; font-size: 15px; }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #16181c; }
-  .btn small { display: block; font-weight: 400; font-size: 12px; color: var(--dim); }
-  .btn.primary small { color: #3a2410; }
-  figure { margin: 0; }
-  .shot { margin-top: 36px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  .shot img { display: block; width: 100%; height: auto; }
-  figcaption { color: var(--dim); font-size: 14px; padding: 10px 2px 0; }
+  .display {
+    font-stretch: 62%;
+    font-weight: 850;
+    text-transform: uppercase;
+    line-height: 0.92;
+  }
+  .label {
+    font-stretch: 80%;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .num { font-variant-numeric: tabular-nums; }
 
-  section { padding: 56px 0; border-top: 1px solid var(--line); }
-  h2 { font-size: 28px; margin: 0 0 10px; }
-  .lead { color: var(--dim); max-width: 700px; margin: 0 0 28px; }
+  .frame { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+  .row {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    gap: var(--gap);
+  }
 
-  .move { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
-  .move ol { margin: 0; padding-left: 20px; }
-  .move li { margin-bottom: 8px; }
-  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 4px; background: #2d3340; color: var(--dim); vertical-align: 3px; margin-left: 6px; }
-  .sims { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
-  .sims span { border: 1px solid var(--line); border-radius: 4px; padding: 4px 10px; font-size: 14px; color: var(--dim); }
+  /* Top bar and hero use the app's own dark surface */
+  .night { background: var(--night); color: var(--night-text); }
+  .bar { display: flex; align-items: center; gap: 14px; height: 68px; border-bottom: 1px solid var(--night-2); }
+  .bar img { width: 30px; height: 30px; border-radius: 7px; }
+  .bar .name { font-stretch: 70%; font-weight: 800; font-size: 22px; letter-spacing: 0.02em; text-transform: uppercase; }
+  .bar nav { margin-left: auto; display: flex; gap: 28px; }
+  .bar nav a { text-decoration: none; color: var(--night-dim); }
+  .bar nav a:hover { color: var(--night-text); }
 
-  .tools { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
-  .tool img { width: 100%; border-radius: 6px; border: 1px solid var(--line); display: block; }
-  .tool h3 { margin: 14px 0 4px; font-size: 18px; }
-  .tool p { margin: 0; color: var(--dim); font-size: 15px; }
+  .hero { padding: 72px 0 0; }
+  .hero .rail { color: var(--night-dim); padding-top: 10px; }
+  .hero h1 { font-size: clamp(54px, 8.2vw, 112px); margin: 0 0 28px; max-width: 11ch; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p { font-size: 20px; max-width: 34em; margin: 0 0 32px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch; }
+  .btn {
+    display: inline-flex; flex-direction: column; justify-content: center;
+    padding: 12px 20px; min-height: 58px;
+    text-decoration: none; border: 1.5px solid currentColor; border-radius: 3px;
+    font-stretch: 80%; font-weight: 700; font-size: 17px; letter-spacing: 0.04em; text-transform: uppercase;
+    line-height: 1.2;
+  }
+  .btn small { font-stretch: 100%; font-weight: 400; font-size: 13px; letter-spacing: 0; text-transform: none; opacity: 0.8; }
+  .btn.go { background: var(--accent); border-color: var(--accent); color: #16181c; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn[aria-disabled="true"], .btn.go[aria-disabled="true"] { background: transparent; color: inherit; border-color: currentColor; opacity: 0.6; cursor: default; filter: none; }
+  .shot { margin: 56px 0 0; }
+  .shot img { border: 1px solid var(--night-2); border-bottom: 0; border-radius: 6px 6px 0 0; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 15px; }
-  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
-  th { color: var(--dim); font-weight: 600; }
-  td.y { color: var(--ok); }
-  td.n { color: #5d636d; }
-  .price { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
-  .price .card { flex: 1; min-width: 280px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 22px; }
-  .price .card h3 { margin: 0 0 4px; }
-  .price .amount { font-size: 30px; font-weight: 700; margin: 6px 0 2px; }
-  .price .card p { color: var(--dim); margin: 0 0 16px; font-size: 15px; }
+  /* Spec sheet under the hero */
+  .spec { border-bottom: 2px solid var(--rule); }
+  .spec dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .spec dl > div { padding: 22px 20px 24px; border-left: 1px solid var(--hair); }
+  .spec dl > div:first-child { border-left: 0; padding-left: 0; }
+  .spec dt { color: var(--ink-2); margin-bottom: 6px; }
+  .spec dd { margin: 0; font-size: 16px; line-height: 1.4; }
+  .spec dd b { font-stretch: 70%; font-weight: 800; font-size: 30px; display: block; line-height: 1.05; margin-bottom: 4px; }
 
-  dl { max-width: 780px; }
-  dt { font-weight: 600; margin-top: 18px; }
-  dd { margin: 4px 0 0; color: var(--dim); }
-  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--dim); font-size: 14px; }
-  footer a { color: var(--dim); }
-  @media (max-width: 800px) {
-    .hero h1 { font-size: 30px; }
-    .move, .tools { grid-template-columns: 1fr; }
-    header nav { display: none; }
+  /* Sections */
+  section { padding: 72px 0; border-bottom: 2px solid var(--rule); }
+  section .rail { padding-top: 10px; }
+  .rail .label { display: block; }
+  h2 { font-size: clamp(40px, 5vw, 66px); margin: 0 0 22px; max-width: 14ch; }
+  h3 { font-stretch: 75%; font-weight: 800; font-size: 26px; text-transform: uppercase; letter-spacing: 0.01em; margin: 0 0 8px; line-height: 1.1; }
+  .lead { font-size: 20px; max-width: 36em; margin: 0 0 32px; }
+  .status { color: var(--ink-2); font-size: 16px; margin: -8px 0 32px; }
+  .status b { color: var(--ink); }
+
+  /* Move a livery */
+  .steps { list-style: none; margin: 0 0 36px; padding: 0; counter-reset: step; border-top: 1px solid var(--hair); max-width: 52em; }
+  .steps li {
+    counter-increment: step;
+    display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px;
+    padding: 18px 0; border-bottom: 1px solid var(--hair);
+  }
+  .steps li::before {
+    content: counter(step, decimal-leading-zero);
+    font-stretch: 62%; font-weight: 850; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .sims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--rule); max-width: 52em; }
+  .sims div { padding: 12px 16px 0 0; }
+  .sims span { display: block; color: var(--ink-2); font-size: 15px; }
+
+  /* Tools: rows of different shapes instead of a card wall */
+  .tool { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 40px; align-items: start; padding: 40px 0; border-top: 1px solid var(--hair); }
+  .tool:first-of-type { border-top: 0; padding-top: 0; }
+  .tool figure { margin: 0; }
+  .tool img { border-radius: 4px; }
+  .tool p { margin: 0 0 12px; }
+  .tool .meta { color: var(--ink-2); font-size: 15px; }
+  .tool.tall { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
+  .tool.text { grid-template-columns: minmax(0, 1fr); max-width: 40em; }
+
+  /* Free and Pro */
+  table { width: 100%; border-collapse: collapse; font-size: 17px; }
+  caption { text-align: left; color: var(--ink-2); font-size: 15px; padding-bottom: 10px; }
+  th, td { text-align: left; padding: 13px 14px 13px 0; border-bottom: 1px solid var(--hair); vertical-align: top; font-weight: 400; }
+  thead th { border-bottom: 2px solid var(--rule); font-weight: 700; }
+  thead th:not(:first-child), td { width: 110px; text-align: center; padding-right: 0; }
+  td.n { color: #77766f; }
+  .buy { margin-top: 48px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 2px solid var(--rule); }
+  .buy > div { padding: 28px; }
+  .buy > div + div { border-left: 2px solid var(--rule); background: var(--night); color: var(--night-text); }
+  .buy .amount { font-stretch: 62%; font-weight: 850; font-size: 72px; line-height: 1; margin: 6px 0 12px; }
+  .buy p { margin: 0 0 20px; max-width: 26em; }
+  .buy .btn { min-height: 50px; }
+
+  /* Questions */
+  .faq { margin: 0; max-width: 56em; border-top: 1px solid var(--hair); }
+  .faq > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 32px; padding: 20px 0; border-bottom: 1px solid var(--hair); }
+  .faq dt { font-weight: 700; }
+  .faq dd { margin: 0; }
+
+  footer { padding: 40px 0 64px; color: var(--ink-2); font-size: 15px; }
+  footer p { max-width: 52em; margin: 0 0 10px; }
+
+  @media (max-width: 980px) {
+    .row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .rail { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; }
+    .hero { padding-top: 44px; }
+    .spec dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .spec dl > div:nth-child(3) { border-left: 0; padding-left: 0; }
+    .spec dl > div:nth-child(n+3) { border-top: 1px solid var(--hair); }
+    .tool, .tool.tall { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .tool.tall figure { max-width: 420px; }
+    .buy { grid-template-columns: minmax(0, 1fr); }
+    .buy > div + div { border-left: 0; border-top: 2px solid var(--rule); }
+    .faq > div { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .bar nav { display: none; }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 17px; }
+    .frame { padding: 0 20px; }
+    .hero p, .lead { font-size: 18px; }
+    .spec dl { grid-template-columns: minmax(0, 1fr); }
+    .spec dl > div, .spec dl > div:nth-child(3) { border-left: 0; padding-left: 0; }
+    .spec dl > div + div { border-top: 1px solid var(--hair); }
+    .sims { grid-template-columns: minmax(0, 1fr); }
+    .sims div { padding-bottom: 10px; }
+    thead th:not(:first-child), td { width: 52px; }
+    .buy > div { padding: 22px; }
+    .buy .amount { font-size: 60px; }
+    .steps li { grid-template-columns: 48px minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
   }
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <img src="img/icon.png" alt="">
-    <b>Liveryhaus</b>
-    <nav>
-      <a href="#move">Move a livery</a>
-      <a href="#tools">Tools</a>
-      <a href="#pro">Free and Pro</a>
-      <a href="#faq">Questions</a>
-    </nav>
-  </div>
-</header>
 
-<main>
-  <div class="wrap hero">
-    <h1>Paint your livery in 2D and see it on the car in 3D, as you paint.</h1>
-    <p>Liveryhaus opens the template files for Le Mans Ultimate, iRacing and Assetto Corsa Competizione, keeps the car next to your work, and exports the files each game reads. It runs offline on Windows and macOS.</p>
-    <div class="buttons">
-      <a class="btn primary" data-link="windows" href="#">Download for Windows<small>Installer, 64-bit</small></a>
-      <a class="btn" data-link="mac" href="#">Download for macOS<small>Apple silicon and Intel</small></a>
-      <a class="btn" href="#pro">Liveryhaus Pro<small data-price>One-time purchase</small></a>
+<div class="night">
+  <div class="frame">
+    <header class="bar">
+      <img src="img/icon.png" alt="">
+      <span class="name">Liveryhaus</span>
+      <nav aria-label="Sections">
+        <a href="#move">Move a livery</a>
+        <a href="#tools">Tools</a>
+        <a href="#pro">Free and Pro</a>
+        <a href="#faq">Questions</a>
+      </nav>
+    </header>
+
+    <div class="hero row">
+      <div class="rail"><span class="label">Livery editor</span></div>
+      <div>
+        <h1 class="display">Paint the template, <em>watch the car</em></h1>
+        <p>Liveryhaus opens the template files for Le Mans Ultimate, iRacing and Assetto Corsa Competizione, keeps the car in 3D beside your work, and exports the files each game reads.</p>
+        <div class="actions">
+          <a class="btn go" data-link="windows" href="#">Download for Windows<small>Installer, 64-bit</small></a>
+          <a class="btn" data-link="mac" href="#">Download for macOS<small>Apple silicon and Intel</small></a>
+        </div>
+      </div>
     </div>
     <figure class="shot">
-      <img src="img/workspace.jpg" alt="The Liveryhaus window: a Porsche 963 template on the left, the car from above on the right, with blue center stripes on both">
-      <figcaption>Center stripes drawn on a Porsche 963 template, shown on the car at the same time.</figcaption>
+      <img src="img/workspace.jpg" width="1600" height="952" alt="The Liveryhaus window: a Porsche 963 template on the left and the same car from above on the right, both with blue center stripes">
     </figure>
+  </div>
+</div>
+
+<main>
+  <div class="spec">
+    <div class="frame">
+      <dl>
+        <div><dt class="label">Sims</dt><dd><b>3</b>Le Mans Ultimate, iRacing, Assetto Corsa Competizione</dd></div>
+        <div><dt class="label">Runs on</dt><dd><b>PC and Mac</b>Windows 10 and 11, macOS on Apple silicon and Intel</dd></div>
+        <div><dt class="label">Internet</dt><dd><b>Once</b>Only to activate Pro. Painting and exporting work offline</dd></div>
+        <div><dt class="label">Pro</dt><dd><b class="num" data-price-amount>$9.99</b>One payment, 2 computers at a time</dd></div>
+      </dl>
+    </div>
   </div>
 
   <section id="move">
-    <div class="wrap move">
+    <div class="frame row">
+      <div class="rail"><span class="label">Move</span></div>
       <div>
-        <h2>Move a livery between cars and sims <span class="tag">In development</span></h2>
-        <p class="lead">Already have a livery you like? Bring it across. Take an iRacing paint from Trading Paints and put it on the matching car in Le Mans Ultimate, or move a design from one car to another in the same game.</p>
-        <ol>
-          <li>Open the livery you have, from any of the three games.</li>
-          <li>Pick the car you want it on.</li>
-          <li>Liveryhaus carries the paint over through both 3D cars, so stripes and logos land in the same place on the body, not the same place on the flat template.</li>
-          <li>Touch it up and export it for the new game.</li>
+        <h2 class="display">Move a livery between cars and sims</h2>
+        <p class="lead">Take an iRacing paint from Trading Paints and put it on the matching car in Le Mans Ultimate, or move a design from one car to another in the same game. The paint travels through both 3D cars, so a stripe on the door ends up on the door.</p>
+        <p class="status"><b>Being built now.</b> It arrives in an update to the app.</p>
+        <ol class="steps">
+          <li><span>Open the livery you already have, from any of the three games</span></li>
+          <li><span>Pick the car you want it on</span></li>
+          <li><span>Liveryhaus lines the two bodies up and carries stripes, logos and numbers to the same place on the new car, not the same spot on the flat template</span></li>
+          <li><span>Touch it up and export it for the new game</span></li>
         </ol>
-        <div class="sims"><span>Le Mans Ultimate</span><span>iRacing</span><span>Assetto Corsa Competizione</span></div>
+        <div class="sims">
+          <div><b>Le Mans Ultimate</b><span>DDS and JSON files</span></div>
+          <div><b>iRacing</b><span>TGA files, including Trading Paints</span></div>
+          <div><b>ACC</b><span>PNG and JSON files</span></div>
+        </div>
       </div>
-      <figure class="shot" style="margin:0">
-        <img src="img/photo-mode.jpg" alt="A Porsche 963 in a red and white livery, rendered in Photo Mode">
-        <figcaption>A livery on the Porsche 963, rendered with Photo Mode.</figcaption>
-      </figure>
     </div>
   </section>
 
   <section id="tools">
-    <div class="wrap">
-      <h2>Tools made for liveries</h2>
-      <p class="lead">Everything you'd expect from a layered image editor, plus tools that know about the car.</p>
-      <div class="tools">
+    <div class="frame row">
+      <div class="rail"><span class="label">Tools</span></div>
+      <div>
+        <h2 class="display">Tools that know the car</h2>
+        <p class="lead">A layered image editor with masks, text, shapes and a logo library, plus tools that read the shape of the car instead of the flat template.</p>
+
         <div class="tool">
-          <img src="img/stripes.jpg" alt="Six stripe and two-tone layouts on a BMW M4 GT3">
-          <h3>Stripes and Two-Tone</h3>
-          <p>Center stripes, side stripes, hockey stick, chevron and two-tone splits, worked out from the shape of the car and drawn into the template.</p>
+          <figure><img src="img/stripes.jpg" width="1600" height="889" loading="lazy" alt="Six layouts on a BMW M4 GT3: center stripes, side stripes, two-tone with a pinstripe, a diagonal two-tone, a hockey stick and a chevron"></figure>
+          <div>
+            <h3>Stripes and Two-Tone</h3>
+            <p>Center stripes, side stripes, hockey stick, chevron and two-tone splits, worked out from the body of the car and drawn into the template.</p>
+            <p class="meta">Pro</p>
+          </div>
         </div>
-        <div class="tool">
-          <!-- Placeholder picture: swap for a NASCAR Cup car once the iRacing Cup model is in the app (Hank, Dec 18). -->
-          <img src="img/race-numbers.jpg" alt="Race number 46 on the side, hood and roof of a car">
-          <h3>Race Numbers on Car</h3>
-          <p>Big door numbers and a roof number in one step, the way stock cars carry them, kept off panel gaps and openings. Edit one and the others follow.</p>
+
+        <div class="tool tall">
+          <figure><img src="img/livery-colors.jpg" width="1059" height="1600" loading="lazy" alt="A Porsche 963 livery before and after: the red changes to blue across the template and the car in one step"></figure>
+          <div>
+            <h3>Livery Colors</h3>
+            <p>Lists every color in the livery. Swap one for another and it changes everywhere at once, logos and text included.</p>
+            <p class="meta">Pro</p>
+          </div>
         </div>
+
         <div class="tool">
-          <img src="img/livery-colors.jpg" alt="A Porsche livery before and after swapping its colors">
-          <h3>Livery Colors</h3>
-          <p>See every color in the livery and swap one for another everywhere at once, logos and text included.</p>
+          <figure><img src="img/photo-mode.jpg" width="1600" height="900" loading="lazy" alt="A Porsche 963 in a red and white livery, rendered in Photo Mode"></figure>
+          <div>
+            <h3>Photo Mode</h3>
+            <p>Pictures of your car for the team chat: scenes, camera angles, lens, depth of field, up to 4K, and a four-angle contact sheet.</p>
+            <p class="meta">Pro</p>
+          </div>
         </div>
-        <div class="tool">
-          <img src="img/photo-mode.jpg" alt="A rendered Porsche 963">
-          <h3>Photo Mode</h3>
-          <p>Pictures of your car to share: scenes, camera angles, lens, depth of field, up to 4K, and a four-angle contact sheet.</p>
+
+        <!-- Race Numbers picture: add a NASCAR Cup car shot here once the iRacing Cup model is in the app (Hank, Dec 18). Until then this row stays text only. -->
+        <div class="tool text">
+          <div>
+            <h3>Race Numbers on Car</h3>
+            <p>Big door numbers and a roof number in one step, the way Cup cars carry them, kept clear of panel gaps, windows and openings. Edit one and the others follow.</p>
+            <p class="meta">Pro</p>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <section id="pro">
-    <div class="wrap">
-      <h2>Free, with a Pro upgrade</h2>
-      <p class="lead">The editor, the 3D preview and exporting are free. Pro is a one-time purchase that unlocks painting on the 3D car and the pro tools. Exporting your liveries is never locked.</p>
-      <table>
-        <thead><tr><th></th><th>Free</th><th>Pro</th></tr></thead>
-        <tbody>
-          <tr><td>Layered 2D editor, templates, logos, text and race number tool</td><td class="y">Yes</td><td class="y">Yes</td></tr>
-          <tr><td>3D preview of the car while you paint</td><td class="y">Yes</td><td class="y">Yes</td></tr>
-          <tr><td>Export to Le Mans Ultimate, iRacing and ACC</td><td class="y">Yes</td><td class="y">Yes</td></tr>
-          <tr><td>Paint and place logos directly on the 3D car</td><td class="n">No</td><td class="y">Yes</td></tr>
-          <tr><td>Photo Mode (up to 4K)</td><td class="n">No</td><td class="y">Yes</td></tr>
-          <tr><td>Stripes and Two-Tone, Race Numbers on Car, Livery Colors</td><td class="n">No</td><td class="y">Yes</td></tr>
-          <tr><td>Copy Layer to Other Side, Update Template</td><td class="n">No</td><td class="y">Yes</td></tr>
-          <tr><td>Livery Assistant (with your own AI model or key)</td><td class="n">No</td><td class="y">Yes</td></tr>
-        </tbody>
-      </table>
-      <div class="price" style="margin-top:32px">
-        <div class="card">
-          <h3>Free</h3>
-          <div class="amount">$0</div>
-          <p>Download and use it as long as you like.</p>
-          <a class="btn" data-link="windows" href="#">Windows</a>
-          <a class="btn" data-link="mac" href="#">macOS</a>
-        </div>
-        <div class="card">
-          <h3>Liveryhaus Pro</h3>
-          <div class="amount" data-price-amount>$9.99</div>
-          <p>One payment. Works on 2 of your computers at a time. Your key arrives by email.</p>
-          <a class="btn primary" data-link="buy" href="#">Buy Pro</a>
+    <div class="frame row">
+      <div class="rail"><span class="label">Free and Pro</span></div>
+      <div>
+        <h2 class="display">Free to paint, Pro to go faster</h2>
+        <p class="lead">The editor, the 3D preview and exporting are free for as long as you like. Pro is one payment that unlocks painting on the 3D car and the tools above. Exporting your liveries is never locked.</p>
+        <table>
+          <caption>What each version includes</caption>
+          <thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Layered editor, templates, logos, text and the number tool</th><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">3D preview of the car while you paint</th><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Export to Le Mans Ultimate, iRacing and ACC</th><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Paint and place logos directly on the 3D car</th><td class="n">No</td><td>Yes</td></tr>
+            <tr><th scope="row">Photo Mode, up to 4K</th><td class="n">No</td><td>Yes</td></tr>
+            <tr><th scope="row">Stripes and Two-Tone, Race Numbers on Car, Livery Colors</th><td class="n">No</td><td>Yes</td></tr>
+            <tr><th scope="row">Copy Layer to Other Side, Update Template</th><td class="n">No</td><td>Yes</td></tr>
+            <tr><th scope="row">Livery Assistant, with your own AI model or key</th><td class="n">No</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+
+        <div class="buy">
+          <div>
+            <span class="label">Free</span>
+            <div class="amount num">$0</div>
+            <p>Download it and paint. No account, no trial clock.</p>
+            <div class="actions">
+              <a class="btn" data-link="windows" href="#">Windows</a>
+              <a class="btn" data-link="mac" href="#">macOS</a>
+            </div>
+          </div>
+          <div>
+            <span class="label">Liveryhaus Pro</span>
+            <div class="amount num" data-price-amount>$9.99</div>
+            <p>One payment, yours to keep. Works on 2 of your computers at a time, and your key arrives by email.</p>
+            <div class="actions">
+              <a class="btn go" data-link="buy" href="#">Buy Pro</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <section id="faq">
-    <div class="wrap">
-      <h2>Questions</h2>
-      <dl>
-        <dt>How do I unlock Pro after buying?</dt>
-        <dd>Copy the key from your receipt email. In Liveryhaus, choose Help &gt; License..., paste it and click Activate.</dd>
-        <dt>Does it need the internet?</dt>
-        <dd>Only once, to activate the key. After that Liveryhaus works offline. It checks the key again now and then when you're online, and keeps working for 180 days without a check.</dd>
-        <dt>I got a new computer.</dt>
-        <dd>A key works on 2 computers at a time. On the old one, choose Help &gt; License... &gt; Sign Out of This Computer, then activate on the new one. If the old computer is gone, remove it from your orders page at the store.</dd>
-        <dt>Is it a subscription?</dt>
-        <dd>No. You pay once. The store handles sales tax and sends the receipt.</dd>
-        <dt>macOS says the app can't be opened.</dt>
-        <dd>The Mac version isn't signed with an Apple developer certificate yet. Right-click Liveryhaus in Applications, choose Open, then Open again. On Windows, if SmartScreen appears, choose More info &gt; Run anyway.</dd>
-        <dt>Do I need the game installed?</dt>
-        <dd>You need the templates for the cars you paint. Le Mans Ultimate's blank templates download inside the app. For iRacing and ACC, open the templates you already have.</dd>
-      </dl>
+    <div class="frame row">
+      <div class="rail"><span class="label">Questions</span></div>
+      <div>
+        <h2 class="display">Questions</h2>
+        <dl class="faq">
+          <div><dt>How do I unlock Pro after buying?</dt><dd>Copy the key from your receipt email. In Liveryhaus, choose Help &gt; License, paste it and click Activate.</dd></div>
+          <div><dt>Does it need the internet?</dt><dd>Only once, to activate the key. After that it works offline. It checks the key again now and then when you’re online, and keeps working for 180 days without a check.</dd></div>
+          <div><dt>I got a new computer</dt><dd>A key works on 2 computers at a time. On the old one, choose Help &gt; License &gt; Sign Out of This Computer, then activate on the new one. If the old computer is gone, remove it from your orders page at the store.</dd></div>
+          <div><dt>Is it a subscription?</dt><dd>No. You pay once. The store handles sales tax and sends the receipt.</dd></div>
+          <div><dt>macOS says the app can’t be opened</dt><dd>The Mac version isn’t signed with an Apple developer certificate yet. Right-click Liveryhaus in Applications, choose Open, then Open again. On Windows, if SmartScreen appears, choose More info &gt; Run anyway.</dd></div>
+          <div><dt>Do I need the game installed?</dt><dd>You need the templates for the cars you paint. Le Mans Ultimate’s blank templates download inside the app. For iRacing and ACC, open the templates you already have.</dd></div>
+        </dl>
+      </div>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="wrap">
-    <p data-coffee hidden>Like Liveryhaus? You can leave an optional tip on <a data-link="coffee" href="#">Buy Me a Coffee</a>. Tips don't unlock anything.</p>
-    <p>Liveryhaus is not affiliated with or endorsed by any sim developer. Le Mans Ultimate, iRacing, Assetto Corsa Competizione and Trading Paints are trademarks of their respective owners. Car names and team liveries in the pictures belong to their owners.</p>
+  <div class="frame row">
+    <div class="rail"><span class="label">Liveryhaus</span></div>
+    <div>
+      <p data-coffee hidden>Like Liveryhaus? You can leave an optional tip on <a data-link="coffee" href="#">Buy Me a Coffee</a>. Tips don’t unlock anything.</p>
+      <p>Liveryhaus is not affiliated with or endorsed by any sim developer. Le Mans Ultimate, iRacing, Assetto Corsa Competizione and Trading Paints are trademarks of their respective owners. Car names and team liveries in the pictures belong to their owners.</p>
+      <p>Set in Saira, under the SIL Open Font License.</p>
+    </div>
   </div>
 </footer>
 
 <script>
-  // Store links. Fill these from docs/STORE-CONFIG.md; empty links stay on this page.
+  // Store links. Fill these from docs/STORE-CONFIG.md. Empty links stay on this page.
   const STORE = {
     buy: '',
     windows: 'https://github.com/hanktwichell/liveryhaus/releases',
@@ -237,11 +394,10 @@
     else if (a.dataset.link === 'buy') {
       a.textContent = 'Coming soon'
       a.removeAttribute('href')
-      a.style.opacity = '0.6'
+      a.setAttribute('aria-disabled', 'true')
     }
   }
   for (const el of document.querySelectorAll('[data-price-amount]')) el.textContent = STORE.price
-  for (const el of document.querySelectorAll('[data-price]')) el.textContent = `${STORE.price} once`
   if (STORE.coffee) document.querySelector('[data-coffee]').hidden = false
 </script>
 </body>
