@@ -7,8 +7,8 @@ These values are public: Polar puts the organization ID in every checkout, and t
 | Setting | Sandbox (test) | Live | Where to find it | Where it goes |
 | --- | --- | --- | --- | --- |
 | Organization ID | `9290114a-798a-4bde-8690-b0e924874cf7` | `bf3cd253-cc8b-42fd-9e06-6d41b4fe11fc` | Polar: Settings > General | liveryhaus `src/shared/license.ts`, `STORE.organizationId` |
-| License benefit ID | `e126032a-ab9b-4140-941b-e05eff53e01f` | _not set_ | Catalog > Benefits > the license benefit | `STORE.benefitId` |
-| Checkout link | `https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_I3oGK1VSXyEmzgGkzRF0FX1OAbqsIyM8w4MlQ0AJ0hr/redirect` | _not set_ | Catalog > Checkout Links | `STORE.checkoutUrl`, and the Buy button on `site/index.html` |
+| License benefit ID | `e126032a-ab9b-4140-941b-e05eff53e01f` | `ac4a8841-016d-40a8-93dc-604069bd2aa5` | Catalog > Benefits > the license benefit | `STORE.benefitId` |
+| Checkout link | `https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_I3oGK1VSXyEmzgGkzRF0FX1OAbqsIyM8w4MlQ0AJ0hr/redirect` | `https://buy.polar.sh/polar_cl_Wwh79KtEMfNaoyn1YjVEVHhhgBFm7woq5pyu30UxRqO` | Catalog > Checkout Links | `STORE.checkoutUrl`, and the Buy button on `site/index.html` |
 | Store page | | _not set_ | Settings > Storefront (`https://polar.sh/<slug>`) | `STORE.storeUrl` |
 | Customer portal | | _not set_ | `https://polar.sh/<slug>/portal` | `STORE.myOrdersUrl` ("Find My Key") |
 | License API | `https://sandbox-api.polar.sh/v1/customer-portal/license-keys` | `https://api.polar.sh/v1/customer-portal/license-keys` | fixed | `STORE.licenseApi` |
