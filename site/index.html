@@ -173,6 +173,7 @@
   .faq > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 32px; padding: 20px 0; border-bottom: 1px solid var(--hair); }
   .faq dt { font-weight: 700; }
   .faq dd { margin: 0; }
+  .faq code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9em; padding: 1px 5px; border: 1px solid var(--hair); border-radius: 4px; overflow-wrap: anywhere; }
 
   footer { padding: 40px 0 64px; color: var(--ink-2); font-size: 15px; }
   footer p { max-width: 52em; margin: 0 0 10px; }
@@ -401,6 +402,7 @@
           <div><dt>I got a new computer. Now what?</dt><dd>A key works on 2 computers at a time. On the old one, choose Help &gt; License &gt; Sign Out of This Computer, then activate on the new one. If the old computer is dead or gone, remove it from your orders page at the store.</dd></div>
           <div><dt>Is it a subscription?</dt><dd>No. You pay once and that's it. The store handles sales tax and sends the receipt.</dd></div>
           <div><dt>macOS says Liveryhaus can't be opened</dt><dd>The Mac version isn't signed with an Apple developer certificate yet, so macOS blocks it the first time. Click Done, then open System Settings &gt; Privacy &amp; Security, scroll down to the message about Liveryhaus, and click Open Anyway. Confirm with your password, and it opens normally from then on. On Windows, if SmartScreen appears, choose More info &gt; Run anyway.</dd></div>
+          <div><dt>macOS says Liveryhaus is damaged and can't be opened</dt><dd>The app isn't actually damaged. macOS says this about downloaded apps that aren't signed with a paid Apple developer account, and Open Anyway doesn't show up for it. To fix it, open Terminal and run <code>xattr -cr /Applications/Liveryhaus.app</code>, then open Liveryhaus again. If you keep the app somewhere other than Applications, type <code>xattr -cr</code> and a space, drag the app into the Terminal window, and press Return.</dd></div>
           <div><dt>Do I need the game installed?</dt><dd>No, but you need the templates for the cars you want to paint. Le Mans Ultimate's blank templates download inside the app. For iRacing and ACC, open the templates you already have.</dd></div>
         </dl>
       </div>
