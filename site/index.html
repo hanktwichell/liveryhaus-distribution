@@ -237,7 +237,7 @@
           <a class="btn go" data-link="windows" href="#">Download for Windows<small>Installer, 64-bit</small></a>
           <a class="btn" data-link="mac" href="#">Download for macOS<small>Apple silicon</small></a>
         </div>
-        <p class="release" data-release>This is an alpha build. Everything is unlocked for now, and exported liveries carry a Liveryhaus Alpha watermark until the full release. <span data-extra>Other downloads: <a data-link="macIntel" href="#">macOS for Intel</a>, and <a data-link="portable" href="#">Windows portable</a>.</span></p>
+        <p class="release" data-release>This is an alpha build. Everything is unlocked for now, Pro features included, until the full release. <span data-extra>Other downloads: <a data-link="macIntel" href="#">macOS for Intel</a>, and <a data-link="portable" href="#">Windows portable</a>.</span></p>
       </div>
     </div>
   </div>
@@ -464,7 +464,7 @@
       }
       small('windows', 'Installer, 64-bit' + gb(latest.windows))
       small('mac', 'Apple silicon' + gb(latest.mac))
-      if (latest.version) document.querySelector('[data-release]').firstChild.textContent = 'This is alpha build ' + latest.version + '. Everything is unlocked for now, and exported liveries carry a Liveryhaus Alpha watermark until the full release. '
+      if (latest.version) document.querySelector('[data-release]').firstChild.textContent = 'This is alpha build ' + latest.version + '. Everything is unlocked for now, Pro features included, until the full release. '
     })
     .catch(() => {})
 </script>
