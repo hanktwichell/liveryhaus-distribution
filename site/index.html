@@ -173,6 +173,7 @@
   .faq > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 32px; padding: 20px 0; border-bottom: 1px solid var(--hair); }
   .faq dt { font-weight: 700; }
   .faq dd { margin: 0; }
+  .faq code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9em; padding: 1px 5px; border: 1px solid var(--hair); border-radius: 4px; overflow-wrap: anywhere; }
 
   footer { padding: 40px 0 64px; color: var(--ink-2); font-size: 15px; }
   footer p { max-width: 52em; margin: 0 0 10px; }
@@ -232,7 +233,7 @@
   <div class="stage">
     <div class="frame hero">
       <div class="box">
-        <span class="label">Livery editor</span>
+        <span class="label">Liveryhaus Livery Editor</span>
         <h1 class="display">Paint the car, <em>not the template</em></h1>
         <p>A livery template is the car peeled flat, so you spend half your time guessing where a logo will end up. In Liveryhaus you paint and drop logos straight onto the 3D car and the template updates underneath. Works with Le Mans Ultimate, iRacing, and Assetto Corsa Competizione, and exports the files each game wants.</p>
         <div class="actions">
@@ -301,7 +302,7 @@
         <p class="lead">Underneath it is a normal layered editor with masks, text, shapes, and a logo library. The tools below are the interesting part. They work from the shape of the car, not the flat template.</p>
 
         <div class="tool">
-          <figure><img src="img/photo-mode.jpg" width="1600" height="900" loading="lazy" alt="A Porsche 963 in a red and white livery, rendered in Photo Mode"></figure>
+          <figure><img src="img/photo-mode-genesis.jpg" width="1600" height="900" loading="lazy" alt="A Genesis GMR-001 in its orange and red Le Mans livery, rendered in Photo Mode in the White Studio scene"></figure>
           <div>
             <h3>Photo Mode</h3>
             <p>For when a screenshot from the editor won't cut it in the team chat. Pick a scene, move the camera, change the lens, add some depth of field, and render up to 4K. It can also make a contact sheet with four angles.</p>
@@ -400,7 +401,8 @@
           <div><dt>Does it need the internet?</dt><dd>Once, to activate the key. After that it works offline. It rechecks the key now and then when you're online, and it keeps working for 180 days even if it can't check.</dd></div>
           <div><dt>I got a new computer. Now what?</dt><dd>A key works on 2 computers at a time. On the old one, choose Help &gt; License &gt; Sign Out of This Computer, then activate on the new one. If the old computer is dead or gone, remove it from your orders page at the store.</dd></div>
           <div><dt>Is it a subscription?</dt><dd>No. You pay once and that's it. The store handles sales tax and sends the receipt.</dd></div>
-          <div><dt>macOS says Liveryhaus can't be opened</dt><dd>The Mac version isn't signed with an Apple developer certificate yet, so macOS blocks it the first time. Click Done, then open System Settings &gt; Privacy &amp; Security, scroll down to the message about Liveryhaus, and click Open Anyway. Confirm with your password, and it opens normally from then on. On Windows, if SmartScreen appears, choose More info &gt; Run anyway.</dd></div>
+          <div><dt>macOS says Liveryhaus can't be opened</dt><dd>The Mac version is signed for free but isn't notarized by Apple yet, so the first time you open it macOS says "Liveryhaus" Not Opened (Apple could not verify it is free of malware). Click Done, then open System Settings &gt; Privacy &amp; Security, scroll down to the message about Liveryhaus, and click Open Anyway. Confirm with your password, and it opens normally from then on. On Windows, if SmartScreen appears, choose More info &gt; Run anyway.</dd></div>
+          <div><dt>macOS says Liveryhaus is damaged and can't be opened</dt><dd>That message came from Mac builds made before December 18, 2026. Delete that copy and download the newest build, then follow the steps above. If a new download still says it's damaged, open Terminal and run <code>xattr -cr /Applications/Liveryhaus.app</code>, then open Liveryhaus again. If you keep the app somewhere other than Applications, type <code>xattr -cr</code> and a space, drag the app into the Terminal window, and press Return.</dd></div>
           <div><dt>Do I need the game installed?</dt><dd>No, but you need the templates for the cars you want to paint. Le Mans Ultimate's blank templates download inside the app. For iRacing and ACC, open the templates you already have.</dd></div>
         </dl>
       </div>
@@ -423,7 +425,7 @@
   // Store links. Fill these from docs/STORE-CONFIG.md. Empty links stay on this page.
   const STORE = {
     buy: '',
-    // Download links come only from latest.json (direct file links). No link to the app's repo or releases page.
+    // Download links come from latest.json, or a newer main build on GitHub (direct file links). No link to the app's repo or releases page.
     windows: '',
     portable: '',
     mac: '',
@@ -446,11 +448,10 @@
   for (const el of document.querySelectorAll('[data-price-amount]')) el.textContent = STORE.price
   if (STORE.coffee) document.querySelector('[data-coffee]').hidden = false
 
-  // latest.json names the newest build from main. The Pages workflow writes it every hour, so
-  // visitors make no GitHub API calls. Without it the download buttons stay on this page.
-  fetch('latest.json', { cache: 'no-cache' })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((latest) => {
+  // latest.json names the newest build from main. The Pages workflow tries to write it every hour,
+  // but GitHub often skips scheduled runs, so the page also asks GitHub for a newer main build
+  // and uses it if there is one. If that check fails (offline, rate limit), latest.json stands.
+  const showBuild = (latest) => {
       // Paused while a new build is on its way (a downloads-paused file in the repo): no links.
       if (latest && latest.paused) {
         for (const a of document.querySelectorAll('[data-link=windows], [data-link=portable], [data-link=mac], [data-link=macIntel]')) {
@@ -480,6 +481,42 @@
       small('windows', 'Installer, 64-bit' + gb(latest.windows))
       small('mac', 'Apple silicon' + gb(latest.mac))
       if (latest.version) document.querySelector('[data-release]').firstChild.textContent = 'This is alpha build ' + latest.version + '. Everything is unlocked for now, Pro features included, until the full release. '
+  }
+  // Same rule as tools/latest-release.mjs: "<stage>-<n>" releases built from main, with files.
+  const newerFromGitHub = (latest) =>
+    fetch('https://api.github.com/repos/hanktwichell/liveryhaus/releases?per_page=30', { headers: { Accept: 'application/vnd.github+json' } })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((list) => {
+        const stage = latest.stage || 'alpha'
+        const num = (tag) => Number(String(tag).split('-')[1]) || 0
+        const r = list
+          .filter((x) => x.tag_name.startsWith(stage + '-') && /build from main /.test(x.body || '') && x.assets.length)
+          .sort((a, b) => num(b.tag_name) - num(a.tag_name))[0]
+        if (!r || num(r.tag_name) <= num(latest.tag)) return
+        const file = (end) => {
+          const f = r.assets.find((a) => a.name.endsWith(end))
+          return f ? { url: f.browser_download_url, bytes: f.size } : null
+        }
+        const windows = file('-win-x64.exe')
+        const mac = file('-mac-arm64.dmg')
+        // Only switch once the build has both main downloads (assets upload one by one).
+        if (!windows || !mac) return
+        showBuild({
+          stage,
+          tag: r.tag_name,
+          version: (r.assets[0].name.match(/-(\d+\.\d+\.\d+)-/) || [])[1] || '',
+          windows,
+          portable: file('-portable.exe'),
+          mac,
+          macIntel: file('-mac-x64.dmg')
+        })
+      })
+      .catch(() => {})
+  fetch('latest.json', { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((latest) => {
+      showBuild(latest)
+      if (latest && !latest.paused && latest.windows) return newerFromGitHub(latest)
     })
     .catch(() => {})
 </script>
