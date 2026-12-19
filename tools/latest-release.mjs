@@ -1,9 +1,15 @@
 // Writes site/latest.json: the newest app build from main for the stage on sale, so the store page
 // needs no GitHub API calls from visitors. Run by .github/workflows/pages.yml with GITHUB_TOKEN.
 // Usage: node tools/latest-release.mjs <stage> <out.json>
-import { writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 
 const [stage = 'alpha', out = 'site/latest.json'] = process.argv.slice(2)
+// A downloads-paused file at the repo root turns the download buttons off until it is removed.
+if (existsSync('downloads-paused')) {
+  writeFileSync(out, JSON.stringify({ stage, paused: true }, null, 2) + '\n')
+  console.log(`downloads paused -> ${out}`)
+  process.exit(0)
+}
 const repo = 'hanktwichell/liveryhaus'
 const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'liveryhaus-store-page' }
 if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
