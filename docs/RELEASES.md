@@ -2,9 +2,9 @@
 
 ## Where builds come from
 
-Every push to `main` in hanktwichell/liveryhaus builds the Windows installer, the Windows portable exe and the macOS apps (Apple silicon and Intel). Each build is published as a pre-release named `<stage>-<n>` (now `alpha-<n>`), and builds from `main` also update the `update-feed-<stage>` release that the in-app updater reads.
+Every push to `main` in hanktwichell/liveryhaus builds, on Hank's Mac (a self-hosted Actions runner, so no paid minutes), the Windows installer, the Windows portable exe and the macOS apps (Apple silicon and Intel). Each build is published in this repo as a pre-release named `<stage>-<n>` (now `alpha-<n>`), and builds from `main` also update the `update-feed-<stage>` release that the in-app updater reads.
 
-The store page's Download buttons should point at the newest build for each platform. Until there is a stable release, link to the releases page: `https://github.com/hanktwichell/liveryhaus/releases`.
+The store page's Download buttons should point at the newest build for each platform. Until there is a stable release, link to the releases page: `https://github.com/hanktwichell/liveryhaus-distribution/releases`.
 
 ## Before the first public download
 
