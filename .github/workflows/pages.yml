@@ -5,7 +5,7 @@ name: Store page
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'tools/latest-release.mjs', '.github/workflows/pages.yml']
+    paths: ['site/**', 'tools/latest-release.mjs', '.github/workflows/pages.yml', 'downloads-paused']
   schedule:
     - cron: '17 * * * *'
   workflow_dispatch:

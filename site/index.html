@@ -448,6 +448,18 @@
   fetch('latest.json', { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : null))
     .then((latest) => {
+      // Paused while a new build is on its way (a downloads-paused file in the repo): no links.
+      if (latest && latest.paused) {
+        for (const a of document.querySelectorAll('[data-link=windows], [data-link=portable], [data-link=mac], [data-link=macIntel]')) {
+          a.removeAttribute('href')
+          a.setAttribute('aria-disabled', 'true')
+          const small = a.querySelector('small')
+          if (small) small.textContent = 'New build coming soon'
+        }
+        const note = document.querySelector('[data-release]')
+        if (note) note.textContent = 'A new alpha build is on its way. Downloads will be back here shortly.'
+        return
+      }
       if (!latest || !latest.windows) return
       const url = (f) => (f && f.url) || ''
       Object.assign(STORE, {
