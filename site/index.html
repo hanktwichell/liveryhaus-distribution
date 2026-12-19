@@ -144,6 +144,7 @@
   .tool:first-of-type { border-top: 0; padding-top: 0; }
   .tool figure { margin: 0; }
   .tool img { border-radius: 4px; }
+  .tool figure.pair { display: grid; gap: 12px; }
   .tool p { margin: 0 0 12px; }
   .tool .meta { color: var(--ink-2); font-size: 15px; }
   .tool.tall { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
@@ -302,7 +303,7 @@
         <p class="lead">Underneath it is a normal layered editor with masks, text, shapes, and a logo library. The tools below are the interesting part. They work from the shape of the car, not the flat template.</p>
 
         <div class="tool">
-          <figure><img src="img/photo-mode.jpg" width="1600" height="900" loading="lazy" alt="A Porsche 963 in a red and white livery, rendered in Photo Mode"></figure>
+          <figure class="pair"><img src="img/photo-mode.jpg" width="1600" height="900" loading="lazy" alt="A Porsche 963 in a red and white livery, rendered in Photo Mode in the White Studio scene"><img src="img/photo-mode-genesis.jpg" width="1600" height="900" loading="lazy" alt="A Genesis GMR-001 in its orange and red Le Mans livery, rendered in Photo Mode in the dark Studio scene"></figure>
           <div>
             <h3>Photo Mode</h3>
             <p>For when a screenshot from the editor won't cut it in the team chat. Pick a scene, move the camera, change the lens, add some depth of field, and render up to 4K. It can also make a contact sheet with four angles.</p>
