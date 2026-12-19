@@ -425,7 +425,7 @@
   // Store links. Fill these from docs/STORE-CONFIG.md. Empty links stay on this page.
   const STORE = {
     buy: '',
-    // Download links come only from latest.json (direct file links). No link to the app's repo or releases page.
+    // Download links come from latest.json, or a newer main build on GitHub (direct file links). No link to the app's repo or releases page.
     windows: '',
     portable: '',
     mac: '',
@@ -448,11 +448,10 @@
   for (const el of document.querySelectorAll('[data-price-amount]')) el.textContent = STORE.price
   if (STORE.coffee) document.querySelector('[data-coffee]').hidden = false
 
-  // latest.json names the newest build from main. The Pages workflow writes it every hour, so
-  // visitors make no GitHub API calls. Without it the download buttons stay on this page.
-  fetch('latest.json', { cache: 'no-cache' })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((latest) => {
+  // latest.json names the newest build from main. The Pages workflow tries to write it every hour,
+  // but GitHub often skips scheduled runs, so the page also asks GitHub for a newer main build
+  // and uses it if there is one. If that check fails (offline, rate limit), latest.json stands.
+  const showBuild = (latest) => {
       // Paused while a new build is on its way (a downloads-paused file in the repo): no links.
       if (latest && latest.paused) {
         for (const a of document.querySelectorAll('[data-link=windows], [data-link=portable], [data-link=mac], [data-link=macIntel]')) {
@@ -482,6 +481,42 @@
       small('windows', 'Installer, 64-bit' + gb(latest.windows))
       small('mac', 'Apple silicon' + gb(latest.mac))
       if (latest.version) document.querySelector('[data-release]').firstChild.textContent = 'This is alpha build ' + latest.version + '. Everything is unlocked for now, Pro features included, until the full release. '
+  }
+  // Same rule as tools/latest-release.mjs: "<stage>-<n>" releases built from main, with files.
+  const newerFromGitHub = (latest) =>
+    fetch('https://api.github.com/repos/hanktwichell/liveryhaus/releases?per_page=30', { headers: { Accept: 'application/vnd.github+json' } })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((list) => {
+        const stage = latest.stage || 'alpha'
+        const num = (tag) => Number(String(tag).split('-')[1]) || 0
+        const r = list
+          .filter((x) => x.tag_name.startsWith(stage + '-') && /build from main /.test(x.body || '') && x.assets.length)
+          .sort((a, b) => num(b.tag_name) - num(a.tag_name))[0]
+        if (!r || num(r.tag_name) <= num(latest.tag)) return
+        const file = (end) => {
+          const f = r.assets.find((a) => a.name.endsWith(end))
+          return f ? { url: f.browser_download_url, bytes: f.size } : null
+        }
+        const windows = file('-win-x64.exe')
+        const mac = file('-mac-arm64.dmg')
+        // Only switch once the build has both main downloads (assets upload one by one).
+        if (!windows || !mac) return
+        showBuild({
+          stage,
+          tag: r.tag_name,
+          version: (r.assets[0].name.match(/-(\d+\.\d+\.\d+)-/) || [])[1] || '',
+          windows,
+          portable: file('-portable.exe'),
+          mac,
+          macIntel: file('-mac-x64.dmg')
+        })
+      })
+      .catch(() => {})
+  fetch('latest.json', { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((latest) => {
+      showBuild(latest)
+      if (latest && !latest.paused && latest.windows) return newerFromGitHub(latest)
     })
     .catch(() => {})
 </script>
